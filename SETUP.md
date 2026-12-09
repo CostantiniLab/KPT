@@ -47,7 +47,7 @@ The public key is meant to be visible in the web page. What protects the data is
 
 1. In the GitHub repository, go to **Settings**, then **Pages**, and under **Build and deployment**, set **Source** to **GitHub Actions**.
 2. Merge the work into the `main` branch. The **Publish app** workflow then runs automatically (you can watch it under **Actions**).
-3. The app's address appears in **Settings → Pages**, for example `https://costantinilab.github.io/Polymer-Tracking/`.
+3. The app's address appears in **Settings → Pages**, for example `https://costantinilab.github.io/KPT/`.
 
 > **Private repositories:** GitHub Pages from a private repository needs a paid plan, or the free *GitHub Team for education* plan for academic organisations. With a public repository it's free. The data never goes into the repository either way: it lives in Supabase, behind the passcode.
 
