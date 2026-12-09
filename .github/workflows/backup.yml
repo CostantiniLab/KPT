@@ -1,0 +1,40 @@
+# Nightly backup of all data, including uploaded files.
+# The backup is encrypted with the lab passcode and kept for 90 days under
+# Actions -> "Nightly backup" -> a run -> Artifacts.
+# Needs the repository secret LAB_PASSCODE (Settings -> Secrets and variables -> Actions).
+# To decrypt:  openssl enc -d -aes-256-cbc -pbkdf2 -in kpt-backup.json.gz.enc -out kpt-backup.json.gz
+name: Nightly backup
+
+on:
+  schedule:
+    - cron: '43 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download data
+        env:
+          LAB_PASSCODE: ${{ secrets.LAB_PASSCODE }}
+        run: |
+          if [ -z "$LAB_PASSCODE" ]; then echo "LAB_PASSCODE secret not set – skipping backup."; exit 0; fi
+          node scripts/backup.mjs kpt-backup.json
+          if [ -f kpt-backup.json ]; then
+            gzip -9 kpt-backup.json
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in kpt-backup.json.gz -out kpt-backup.json.gz.enc -pass env:LAB_PASSCODE
+            rm kpt-backup.json.gz
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kpt-backup-${{ github.run_number }}
+          path: kpt-backup.json.gz.enc
+          if-no-files-found: ignore
+          retention-days: 90

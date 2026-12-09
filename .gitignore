@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+# never commit lab data or backups
+backup*.json
+kpt-backup*
+restore.sql
+import.sql
