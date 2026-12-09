@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f6e6e"/>
+  <g transform="translate(-90 0)">
+  <!-- cap -->
+  <rect x="186" y="70" width="140" height="62" rx="14" fill="#f2b134"/>
+  <!-- vial body -->
+  <path d="M196 132 H316 V392 a60 60 0 0 1 -60 60 a60 60 0 0 1 -60 -60 Z" fill="#ffffff"/>
+  <!-- contents line -->
+  <path d="M196 250 H316 V392 a60 60 0 0 1 -60 60 a60 60 0 0 1 -60 -60 Z" fill="#cfe9e7"/>
+  <!-- chain of rings inside -->
+  <g fill="none" stroke="#0f6e6e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M256 268 L280 282 L280 310 L256 324 L232 310 L232 282 Z"/>
+    <path d="M256 324 L256 346"/>
+    <path d="M256 346 L280 360 L280 388 L256 402 L232 388 L232 360 Z"/>
+  </g>
+  <!-- label band -->
+  <rect x="196" y="168" width="120" height="44" fill="#1f3a5f"/>
+  <rect x="212" y="184" width="64" height="12" rx="6" fill="#ffffff"/>
+  </g>
+  <text transform="translate(392 256) rotate(-90)" font-family="Helvetica, Arial, sans-serif" font-weight="700" fill="#ffffff" text-anchor="middle" font-size="150" dominant-baseline="central" letter-spacing="10">KPT</text>
+</svg>
