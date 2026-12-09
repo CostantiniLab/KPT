@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2b2140"/>
+  <!-- STM tip -->
+  <path d="M256 270 L206 96 H306 Z" fill="#c9cbd6"/>
+  <path d="M256 270 L256 96 H306 Z" fill="#a4a7b6"/>
+  <!-- tunnelling glow -->
+  <circle cx="256" cy="300" r="18" fill="#f2b134"/>
+  <circle cx="256" cy="300" r="34" fill="none" stroke="#f2b134" stroke-width="6" opacity="0.5"/>
+  <!-- polymer chain on surface -->
+  <g fill="none" stroke="#7fd1c7" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M144 350 L182 372 L182 414 L144 436 L106 414 L106 372 Z"/>
+    <path d="M256 350 L294 372 L294 414 L256 436 L218 414 L218 372 Z"/>
+    <path d="M368 350 L406 372 L406 414 L368 436 L330 414 L330 372 Z"/>
+    <path d="M76 393 H106"/>
+    <path d="M182 393 H218"/>
+    <path d="M294 393 H330"/>
+    <path d="M406 393 H436"/>
+  </g>
+</svg>
