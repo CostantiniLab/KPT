@@ -48,6 +48,18 @@ try {
     await page.click('.modal >> text=Add deposition');
     await page.waitForSelector('text=P3HT-0326-2-D1');
   });
+  await step('duplicate sample', async () => {
+    await page.click('text=Duplicate');
+    await page.waitForSelector('text=New sample copied from P3HT-0326-2');
+    if ((await page.inputValue('input[maxlength="12"]')) !== 'P3HT') throw new Error('short code not copied');
+    await page.click('text=Add sample');
+    await page.waitForSelector('h1 >> text=P3HT-0326-3');
+    if (await page.isVisible('text=P3HT-0326-3-D1')) throw new Error('depositions must not be copied');
+    if (!(await page.isVisible('text=No depositions yet.'))) throw new Error('duplicate should start without depositions');
+    await page.goto(base + '?demo#/');
+    await page.click('text=P3HT-0326-2');
+    await page.waitForSelector('text=P3HT-0326-2-D1');
+  });
   await step('bin and restore', async () => {
     await page.click('text=Move to bin');
     await page.click('.modal >> text=Move to bin');

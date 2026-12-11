@@ -22,7 +22,7 @@ KPT is a polymer sample tracker for the Costantini lab. Its users are 5–10 lab
 
 | File | Purpose |
 |---|---|
-| `app/js/main.js` | Start-up, passcode screen, demo mode, hash router (`#/`, `#/new`, `#/p/:id`, `#/p/:id/edit`, `#/depositions`, `#/lists/:tab`, `#/bin`) |
+| `app/js/main.js` | Start-up, passcode screen, demo mode, hash router (`#/`, `#/new`, `#/p/:id`, `#/p/:id/edit`, `#/p/:id/duplicate`, `#/depositions`, `#/lists/:tab`, `#/bin`) |
 | `app/js/store.js` | Loads all tables (`loadAll`), joins them in `derive()`, `mutate()` = write, then reload, then broadcast |
 | `app/js/backend-supabase.js` | Real backend |
 | `app/js/backend-demo.js` | localStorage backend for `?demo`. **It must mirror the database rules** (sample IDs, deposition numbering, in-use checks). |

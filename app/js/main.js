@@ -112,6 +112,7 @@ function Router({ route, data }) {
     if (!p) return html`<section class="page"><h1>Sample not found</h1><p><a href="#/">Back to all samples</a></p></section>`;
     if (p.deleted_at) return html`<section class="page"><h1>${p.sample_id} is in the recycle bin</h1><p><a href="#/bin">Open the recycle bin</a> to restore it.</p></section>`;
     if (c === 'edit') return html`<${PolymerForm} key=${`edit-${p.id}`} data=${data} polymer=${p} navigate=${navigate} />`;
+    if (c === 'duplicate') return html`<${PolymerForm} key=${`dup-${p.id}`} data=${data} source=${p} navigate=${navigate} />`;
     return html`<${DetailView} key=${p.id} data=${data} polymer=${p} navigate=${navigate} />`;
   }
   if (a === 'lists') return html`<${ListsView} data=${data} tab=${b || 'collaborators'} navigate=${navigate} />`;

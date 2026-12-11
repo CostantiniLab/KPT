@@ -2,6 +2,7 @@
 
 import { html, useEffect, useState } from '../../vendor/preact-htm.mjs';
 import { mutate, backend } from '../store.js';
+import { fileData } from '../structure.js';
 import { ChipPicker, Field, LocationPicker, Modal, toast } from '../ui.js';
 import {
   cleanShortCode, errorMessage, fileExt, fmtBytes, IMAGE_EXTS, Q_STATUSES, QTY_UNITS, readFileAsBase64,
@@ -46,21 +47,28 @@ function NewCollaboratorDialog({ name, data, onDone }) {
   </${Modal}>`;
 }
 
-export function PolymerForm({ data, polymer, navigate }) {
+// polymer: the sample being edited. source: a sample being duplicated (everything
+// except its depositions is copied into a new sample).
+export function PolymerForm({ data, polymer, source, navigate }) {
   const editing = !!polymer;
+  const duplicating = !editing && !!source;
+  const base = polymer || source;
   const frozen = editing && (polymer.last_deposition_seq || 0) > 0;
-  const [v, setV] = useState(() => editing ? {
-    name: polymer.name, short_code: polymer.short_code, date_delivered: polymer.date_delivered,
-    question: polymer.question || '', question_status: polymer.question_status, location_id: polymer.location_id,
-    quantity_value: polymer.quantity_value ?? '', quantity_unit: polymer.quantity_unit || 'mg',
-    mn: polymer.mn ?? '', mw: polymer.mw ?? '', dispersity: polymer.dispersity ?? '', notes: polymer.notes || '', status: polymer.status,
+  const [v, setV] = useState(() => base ? {
+    name: base.name, short_code: base.short_code, date_delivered: base.date_delivered,
+    question: base.question || '', question_status: editing ? base.question_status : 'open', location_id: base.location_id,
+    quantity_value: base.quantity_value ?? '', quantity_unit: base.quantity_unit || 'mg',
+    mn: base.mn ?? '', mw: base.mw ?? '', dispersity: base.dispersity ?? '', notes: base.notes || '',
+    status: editing ? base.status : 'active',
   } : {
     name: '', short_code: '', date_delivered: today(), question: '', question_status: 'open', location_id: null,
     quantity_value: '', quantity_unit: 'mg', mn: '', mw: '', dispersity: '', notes: '', status: 'active',
   });
-  const [codeTouched, setCodeTouched] = useState(editing);
-  const [collabs, setCollabs] = useState(() => editing ? polymer.collaborators.map((c) => ({ collaborator_id: c.collaborator_id, institution_id: c.institution_override })) : []);
-  const [tagIds, setTagIds] = useState(() => editing ? polymer.tags.map((t) => t.id) : []);
+  const [codeTouched, setCodeTouched] = useState(!!base);
+  const [collabs, setCollabs] = useState(() => base ? base.collaborators.map((c) => ({ collaborator_id: c.collaborator_id, institution_id: c.institution_override })) : []);
+  const [tagIds, setTagIds] = useState(() => base ? base.tags.map((t) => t.id) : []);
+  // Files of the sample being duplicated that should be copied (all by default).
+  const [copyFileIds, setCopyFileIds] = useState(() => new Set(duplicating ? source.files.map((f) => f.id) : []));
   const [structFiles, setStructFiles] = useState([]);
   const [previewFiles, setPreviewFiles] = useState([]);
   const [newCollab, setNewCollab] = useState(null);
@@ -117,6 +125,10 @@ export function PolymerForm({ data, polymer, navigate }) {
         const rec = await b.savePolymer(payload);
         await uploadFiles(rec.id, structFiles, 'structure');
         await uploadFiles(rec.id, previewFiles, 'preview');
+        for (const f of duplicating ? source.files.filter((x) => copyFileIds.has(x.id)) : []) {
+          const { id, created_at, polymer_id, ...meta } = f;
+          await b.addFile({ ...meta, polymer_id: rec.id, data_base64: await fileData(f.id) });
+        }
         return rec;
       });
       toast(editing ? 'Sample updated' : `Sample ${saved.sample_id} added`);
@@ -147,8 +159,9 @@ export function PolymerForm({ data, polymer, navigate }) {
   return html`<section class="page form-page">
     <div class="page-head">
       <div>
-        <a class="back" href=${editing ? `#/p/${polymer.id}` : '#/'}>← ${editing ? polymer.sample_id : 'All samples'}</a>
-        <h1>${editing ? `Edit ${polymer.sample_id}` : 'New polymer sample'}</h1>
+        <a class="back" href=${base ? `#/p/${base.id}` : '#/'}>← ${base ? base.sample_id : 'All samples'}</a>
+        <h1>${editing ? `Edit ${polymer.sample_id}` : duplicating ? `New sample copied from ${source.sample_id}` : 'New polymer sample'}</h1>
+        ${duplicating && html`<p class="notice">Everything except the depositions has been copied. Check the name, date delivered and short code before saving – the new sample gets its own ID.</p>`}
       </div>
     </div>
     <form class="card form-grid" onSubmit=${submit} novalidate>
@@ -220,8 +233,16 @@ export function PolymerForm({ data, polymer, navigate }) {
         <textarea rows="3" value=${v.notes} onInput=${set('notes')}></textarea>
       </${Field}>
 
+      ${duplicating && source.files.length > 0 && html`
+        <${Field} group wide label="Files to copy from the original sample">
+          <div class="copy-files">
+            ${source.files.map((f) => html`<label key=${f.id}><input type="checkbox" checked=${copyFileIds.has(f.id)}
+                onChange=${() => { const n = new Set(copyFileIds); if (n.has(f.id)) n.delete(f.id); else n.add(f.id); setCopyFileIds(n); }} />
+              ${f.filename} <span class="muted small">${f.role === 'structure' ? 'structure' : f.role === 'preview' ? 'preview image' : 'attachment'} · ${fmtBytes(f.size_bytes)}</span></label>`)}
+          </div>
+        </${Field}>`}
       ${!editing && html`
-        <h3 class="section-title">Structure</h3>
+        <h3 class="section-title">${duplicating ? 'Additional structure files' : 'Structure'}</h3>
         <${Field} group label="Structure file(s)" hint=${`ChemDraw (.cdx, .cdxml), Avogadro and other formats (.mol, .sdf, .cml, .mol2, .xyz, .pdb …). Max 10 MB each.`}>
           <input type="file" multiple accept=${STRUCTURE_EXTS.map((x) => '.' + x).join(',')}
             onChange=${(e) => { setStructFiles([...structFiles, ...e.target.files]); e.target.value = ''; }} />
@@ -235,7 +256,7 @@ export function PolymerForm({ data, polymer, navigate }) {
       `}
 
       <div class="form-actions wide">
-        <a class="btn" href=${editing ? `#/p/${polymer.id}` : '#/'}>Cancel</a>
+        <a class="btn" href=${base ? `#/p/${base.id}` : '#/'}>Cancel</a>
         <button class="btn primary" type="submit" disabled=${busy}>${busy ? 'Saving…' : editing ? 'Save changes' : 'Add sample'}</button>
       </div>
     </form>

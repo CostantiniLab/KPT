@@ -139,6 +139,7 @@ export function DetailView({ data, polymer: p, navigate }) {
       </div>
       <div class="actions">
         <button class="btn" onClick=${() => navigate(`#/p/${p.id}/edit`)}>Edit</button>
+        <button class="btn" title="Start a new sample with this sample's details (not its depositions)" onClick=${() => navigate(`#/p/${p.id}/duplicate`)}>Duplicate</button>
         <button class="btn danger-outline" onClick=${binSample}>Move to bin</button>
       </div>
     </div>

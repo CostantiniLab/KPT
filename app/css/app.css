@@ -285,3 +285,8 @@ details.menu > summary::-webkit-details-marker { display: none; }
   .modal-backdrop { padding: 0; }
   .modal { border-radius: 0; min-height: 100vh; }
 }
+
+/* duplicate sample */
+.notice { background: #fff6dd; border: 1px solid #f2d68a; color: #5c4600; padding: .55rem .8rem; border-radius: 8px; margin: .5rem 0 0; max-width: 1000px; }
+.copy-files { display: flex; flex-direction: column; gap: .3rem; }
+.copy-files label { display: flex; align-items: center; gap: .45rem; cursor: pointer; }

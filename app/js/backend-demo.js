@@ -18,7 +18,7 @@ function seed() {
     return r;
   };
   ['Toluene', 'Chloroform', 'Chlorobenzene', 'Trichlorobenzene', 'Methanol'].forEach((name) => add('solvents', { name }));
-  ['Mass distribution', 'Homocoupling defect', 'Block polymer', 'Assembly'].forEach((name) => add('tags', { name }));
+  const tags = ['Mass distribution', 'Homocoupling defect', 'Block polymer', 'Assembly'].map((name) => add('tags', { name }));
   const uni = add('institutions', { name: 'Example University' });
   const inst2 = add('institutions', { name: 'Example Institute of Technology' });
   const c1 = add('collaborators', { name: 'Dr A. Example', institution_id: uni.id, email: null });
@@ -35,7 +35,7 @@ function seed() {
     dispersity: 1.5, notes: 'Demo entry – delete or edit freely.', status: 'active', last_deposition_seq: 1, updated_at: now, deleted_at: null,
   });
   db.polymer_collaborators.push({ polymer_id: p.id, collaborator_id: c1.id, institution_id: null, position: 0 });
-  db.polymer_tags.push({ polymer_id: p.id, tag_id: 1 }, { polymer_id: p.id, tag_id: 2 });
+  db.polymer_tags.push({ polymer_id: p.id, tag_id: tags[0].id }, { polymer_id: p.id, tag_id: tags[1].id });
   const d = add('depositions', {
     polymer_id: p.id, seq: 1, deposition_code: 'P3HT-0326-D1', deposited_on: '2026-03-20', machine: 'LT-STM Sophia',
     machine_other: null, concentration_value: 0.1, concentration_unit: 'mg/mL', comments: 'Electrospray deposition on Au(111).',
